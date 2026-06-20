@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BigQuery Release Notes Hub</title>
+    <meta name="description" content="An elegant and responsive dashboard to fetch, view, filter, and share the latest Google Cloud BigQuery release updates.">
+    <!-- Google Fonts: Outfit and Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+    <!-- Background glow elements for premium aesthetic -->
+    <div class="bg-glow bg-glow-1"></div>
+    <div class="bg-glow bg-glow-2"></div>
+
+    <div class="app-container">
+        <!-- Header Section -->
+        <header class="app-header">
+            <div class="header-logo">
+                <div class="logo-icon">BQ</div>
+                <div class="logo-text">
+                    <h1>BigQuery Release Hub</h1>
+                    <p class="subtitle">Latest product updates & features</p>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button id="btn-refresh" class="btn-refresh" aria-label="Refresh release notes" title="Refresh Feed">
+                    <svg class="icon-refresh" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 1121.21 8H17" />
+                    </svg>
+                    <span>Refresh</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Dashboard Grid -->
+        <main class="dashboard-grid">
+            
+            <!-- Left Panel: Filter & Control Sidebar -->
+            <section class="control-panel">
+                <div class="panel-card search-card">
+                    <h2 class="panel-title">Search & Filter</h2>
+                    <div class="search-wrapper">
+                        <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                        </svg>
+                        <input type="text" id="search-input" placeholder="Search updates..." aria-label="Search release notes">
+                    </div>
+                    <div class="filter-group">
+                        <label class="filter-label">Filter by Type</label>
+                        <div class="filter-buttons">
+                            <button class="filter-btn active" data-type="all">All Updates</button>
+                            <button class="filter-btn" data-type="feature">Features</button>
+                            <button class="filter-btn" data-type="announcement">Announcements</button>
+                            <button class="filter-btn" data-type="deprecation">Deprecated</button>
+                            <button class="filter-btn" data-type="issue">Issues</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tweet Composer Panel -->
+                <div class="panel-card tweet-composer-card" id="tweet-card">
+                    <h2 class="panel-title">Tweet Constructor</h2>
+                    <div class="tweet-composer-empty" id="tweet-empty-state">
+                        <div class="tweet-icon-container">
+                            <svg class="twitter-icon-svg" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+                            </svg>
+                        </div>
+                        <p>Select any release note update card to draft and share a Tweet about it.</p>
+                    </div>
+                    
+                    <div class="tweet-composer-active hidden" id="tweet-active-state">
+                        <div class="selected-meta">
+                            <span class="badge" id="tweet-badge-type">Feature</span>
+                            <span class="selected-date" id="tweet-badge-date">June 17, 2026</span>
+                        </div>
+                        <div class="textarea-wrapper">
+                            <textarea id="tweet-textarea" rows="5" maxlength="280" placeholder="Customize your tweet..."></textarea>
+                            <span class="char-count" id="tweet-char-count">0 / 280</span>
+                        </div>
+                        <div class="tweet-preview-footer">
+                            <p class="hint">URLs are automatically shortened by X/Twitter.</p>
+                            <button id="btn-tweet" class="btn-tweet">
+                                <svg class="btn-twitter-icon" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+                                </svg>
+                                <span>Post on X</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Right Panel: Feed Area -->
+            <section class="feed-panel">
+                <!-- Feed Header Info -->
+                <div class="feed-header-info">
+                    <p id="feed-meta" class="feed-meta">Checking for updates...</p>
+                </div>
+
+                <!-- Feed loading skeleton -->
+                <div id="feed-loading" class="feed-loading hidden">
+                    <div class="skeleton-card"></div>
+                    <div class="skeleton-card"></div>
+                    <div class="skeleton-card"></div>
+                </div>
+
+                <!-- Error Display -->
+                <div id="feed-error" class="feed-error-container hidden">
+                    <svg class="error-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                    </svg>
+                    <h3>Failed to load release notes</h3>
+                    <p id="error-message">Unable to parse the XML feed. Please try again later.</p>
+                    <button id="btn-error-retry" class="btn-retry">Retry Fetch</button>
+                </div>
+
+                <!-- Actual Feed Cards -->
+                <div id="release-notes-container" class="release-notes-container">
+                    <!-- Cards will be dynamically injected here -->
+                </div>
+            </section>
+        </main>
+        
+        <footer class="app-footer">
+            <p>BigQuery Release Notes Viewer &copy; 2026. Data fetched directly from Google Cloud Platform Feed.</p>
+        </footer>
+    </div>
+
+    <!-- JavaScript logic -->
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
